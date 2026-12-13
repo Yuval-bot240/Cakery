@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "Bakery order with customer contact, cake configurations, fulfillment details, and fulfillment status",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique order tracking code (e.g. VB-84920)"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Customer's full name"
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Customer contact phone"
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Customer notification email"
+        },
+        "fulfillmentType": {
+          "type": "string",
+          "enum": ["pickup", "delivery"],
+          "description": "Pickup at Lower Kabete studio or taxi delivery"
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Delivery address or pickup location"
+        },
+        "deliveryDate": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Requested delivery or pickup date"
+        },
+        "deliveryTimeSlot": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Time slot for delivery or collection"
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Subtotal in KES"
+        },
+        "deliveryFee": {
+          "type": "number",
+          "description": "Delivery fee in KES"
+        },
+        "total": {
+          "type": "number",
+          "description": "Total order amount in KES"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "M-Pesa, card, or apple pay"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "pending"],
+          "description": "Payment confirmation status"
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["confirmed", "ingredients", "baking", "decorating", "boxed", "ready_or_out"],
+          "description": "Current bakery order status"
+        },
+        "specialInstructions": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Custom cake message, dietary or delivery notes"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of order creation"
+        }
+      },
+      "required": ["id", "customerName", "customerPhone", "total", "orderStatus", "createdAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Customer feedback, review score, and celebration memories",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique testimonial ID"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Name of the customer leaving feedback"
+        },
+        "rating": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Rating score out of 5 stars"
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Review text or customer feedback"
+        },
+        "celebrationType": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Event celebration (e.g. Wedding Cake, Birthday Bento, Anniversary)"
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Nairobi neighborhood (e.g. Lower Kabete, Westlands, Karen, Kilimani)"
+        },
+        "cakeFlavors": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Flavors enjoyed"
+        },
+        "verifiedPurchase": {
+          "type": "boolean",
+          "description": "Whether this feedback is linked to an authentic bakery order"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of feedback submission"
+        }
+      },
+      "required": ["id", "customerName", "rating", "comment", "celebrationType", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized bakery staff or administrator",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Admin email address"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "baker", "manager"],
+          "description": "Bakery access role"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when admin access was granted"
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection of bakery orders created by customers and managed by staff"
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": "Testimonial",
+      "description": "Collection of customer reviews and testimonials displayed on the homepage"
+    },
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "Whitelisted administrator accounts with full order management access"
+    }
+  }
+}

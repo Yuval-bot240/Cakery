@@ -1,0 +1,6 @@
+{
+  "name": "Valerias Bakery - Delight in Every Bite",
+  "description": "Artisanal bakery and custom cake studio in Lower Kabete, Wangige Area. Browse daily specials, design custom tiered celebration cakes, explore menu booklets, and track orders online.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

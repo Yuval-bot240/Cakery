@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'lukhanyuval@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOrder(data) {
+      return data.id is string &&
+        data.customerName is string && data.customerName.size() <= 150 &&
+        data.customerPhone is string && data.customerPhone.size() <= 50 &&
+        data.total is number && data.total >= 0 &&
+        data.orderStatus in ['confirmed', 'ingredients', 'baking', 'decorating', 'boxed', 'ready_or_out'];
+    }
+
+    function isValidTestimonial(data) {
+      return data.id is string &&
+        data.customerName is string && data.customerName.size() <= 150 &&
+        data.comment is string && data.comment.size() <= 1000 &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5;
+    }
+
+    // Connection test document
+    match /test/{testId} {
+      allow get: if true;
+    }
+
+    // Orders Collection
+    match /orders/{orderId} {
+      // Individual customers can fetch their specific order by ID to track it
+      allow get: if isValidId(orderId);
+
+      // Only authenticated bakery administrators can list all orders
+      allow list: if isAdmin();
+
+      // Customers can create orders during checkout
+      allow create: if isValidId(orderId) && isValidOrder(incoming());
+
+      // Only administrators can update or delete orders
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Testimonials Collection
+    match /testimonials/{testimonialId} {
+      // Publicly readable so customers can see authentic feedback on the homepage
+      allow get, list: if true;
+
+      // Customers can leave verified feedback
+      allow create: if isValidId(testimonialId) && isValidTestimonial(incoming());
+
+      // Only administrators can update or delete reviews
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Administrators Collection
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}
